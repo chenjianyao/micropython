@@ -2,13 +2,12 @@
 # 接收树莓派 UART 指令，驱动 Pico 作为 USB HID 键盘
 #
 # 消息格式：
-#   PI_KEYDOWN_A              按下 A 并保持
-#   PI_KEYUP_A                释放 A
-#   PI_PRESSKEY_A             按下 A 并释放（默认时长）
-#   PI_PRESSKEY_A_3000        按下 A，3000ms 后释放
-#   PI_RELEASE                释放所有按键
-#   PI_CONFIG_B_BX            修改配置文件 config 中 B 的值
-#
+#   KEYDOWN A              按下 A 并保持
+#   KEYUP A                释放 A
+#   PRESSKEY A             按下 A 并释放（默认时长）
+#   PRESSKEY A 3000        按下 A，3000ms 后释放
+#   RELEASE                释放所有按键
+#   CONFIG B BX            修改配置文件 config 中 B 的值
 
 import random
 import time
@@ -21,19 +20,19 @@ from usb.device.keyboard import KeyCode
 
 # ========================================
 def handle_line(line):
-    parts = line.split("_")
-    if len(parts) < 2 or parts[0] != "PI":
+    parts = line.split()  # 按空格/空白分割，自动处理多个空格
+    if len(parts) < 1:
         return
 
-    cmd = parts[1]
+    cmd = parts[0]
 
     if cmd == "RELEASE":
         message_handler.do_release()
         return
 
-    if len(parts) < 3 or not parts[2]:
+    if len(parts) < 2 or not parts[1]:
         return
-    key = parts[2]
+    key = parts[1]
 
     if cmd == "KEYDOWN":
         message_handler.do_keydown_key(key)
@@ -42,9 +41,9 @@ def handle_line(line):
         message_handler.do_keyup_key(key)
 
     elif cmd == "PRESSKEY":
-        if len(parts) >= 4:
+        if len(parts) >= 3:
             try:
-                duration = int(parts[3])
+                duration = int(parts[2])
             except ValueError:
                 return
             message_handler.do_presskey_key(key, duration)
@@ -52,8 +51,8 @@ def handle_line(line):
             message_handler.do_presskey_key(key)
 
     elif cmd == "CONFIG":
-        if len(parts) >= 4:
-            config.setKeyValue(key, parts[3])
+        if len(parts) >= 3:
+            config.setKeyValue(key, parts[2])
     else:
         return
 

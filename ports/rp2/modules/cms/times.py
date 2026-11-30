@@ -20,3 +20,8 @@ def sleep_random_long_ms():
     hold_ms = random.randint(1000, 1200)
 
     time.sleep_ms(hold_ms)
+
+
+def sleep_ms(hold_ms):
+    """尽量让误差最小"""
+    pass

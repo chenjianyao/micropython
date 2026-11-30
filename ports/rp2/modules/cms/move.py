@@ -14,4 +14,4 @@ def move_left(hold_ms):
 
 def move_right(hold_ms):
     """朝右移动"""
-    keyboard.press_key(KeyCode.LEFT, hold_ms)
+    keyboard.press_key(KeyCode.RIGHT, hold_ms)

@@ -25,7 +25,7 @@ def init():
     # _uart = machine.UART(0, baudrate=9600, tx=machine.Pin(0), rx=machine.Pin(1))
     _uart = machine.UART(
         0,
-        baudrate=9600,
+        baudrate=115200,
         tx=machine.Pin(0),
         rx=machine.Pin(1),
         rxbuf=1024,  # 显式指定，避免 init 重置回默认 256
